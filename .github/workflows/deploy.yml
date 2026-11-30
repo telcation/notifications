@@ -70,10 +70,10 @@ jobs:
         run: |
           cd "${DEPLOY_DIR}"
           "${VENV_DIR}/bin/python" -c "
+          import os
           from dotenv import load_dotenv
           load_dotenv()
           from notification_client import notify
-          import subprocess
-          sha = subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD']).decode().strip()
-          notify(f'✅ notifications デプロイ完了 ({sha})', line=True, email=False)
+          sha = os.environ.get('GITHUB_SHA', '')[:7]
+          notify(f'✅ notifications デプロイ完了 ({sha})', line=True, email=False, line_targets=['group'])
           "
