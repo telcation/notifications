@@ -75,5 +75,5 @@ jobs:
           load_dotenv()
           from notification_client import notify
           sha = os.environ.get('GITHUB_SHA', '')[:7]
-          notify(f'✅ notifications デプロイ完了 ({sha})', line=True, email=False, line_targets=['group'])
+          notify(f'✅ notifications デプロイ完了 ({sha})', line=True, email=False, line_targets=['personal'])
           "
