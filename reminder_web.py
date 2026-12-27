@@ -6,7 +6,7 @@ backup-server上で常駐させ、同一LAN内のブラウザから
 (プリンターの電源が入っていなかった等の理由で失敗した際、SSHせずに再印刷できるようにするため)。
 
 開発用の簡易起動:
-  python reminder_web.py           # http://<backup-serverのIP>:5001 で待受
+  python reminder_web.py           # http://<backup-serverのIP>:6001 で待受
 
 本番運用は systemd (reminder-web.service) 経由での常駐を推奨(README参照)。
 """
@@ -215,4 +215,5 @@ def validate_input(message: str, notify_datetime: str, repeat_unit: str, repeat_
 
 if __name__ == "__main__":
     # LAN内の他端末からアクセスできるよう 0.0.0.0 で待受
-    app.run(host="0.0.0.0", port=5001, debug=False)
+    # 5001 は、本番を代わりに動かすときに受講者画面(students)が使うので、使わない
+    app.run(host="0.0.0.0", port=6001, debug=False)

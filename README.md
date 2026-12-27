@@ -249,7 +249,7 @@ sudo systemctl status reminder-web.service
 ```
 
 起動後、同一LAN内の端末(Mac Mini/Windows PCのブラウザ)から
-`http://192.168.3.201:5001/` でアクセスできます。
+`http://192.168.3.201:6001/` でアクセスできます。
 
 ### デプロイ時の自動反映・再起動権限(sudoers)
 
