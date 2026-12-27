@@ -20,7 +20,7 @@
 | `send_reminder.py` | cronから毎分呼ばれ、条件が一致したリマインダーを送信する |
 | `calendar_config.json` | Googleサービスアカウント・カレンダーID・プリンター名・フォントパス(Git管理外) |
 | `calendar_config_store.py` | calendar_config.jsonの読み込み共通処理 |
-| `calendar_notify.py` | 毎朝8:00に本日の予定をLINE通知する |
+| `calendar_notify.py` | 平日の朝8:00に本日の予定をLINE通知する |
 | `calendar_print_sa.py` | 毎月1・10・20日にA4カレンダーを印刷する |
 
 ## 1. セットアップ
@@ -106,7 +106,7 @@ Mac Miniのようなスリープによる実行漏れの心配はありません
 
 ## 5. カレンダー連携の共通設定(calendar_config.json)
 
-`calendar_notify.py`(毎朝8:00の予定通知)と`calendar_print_sa.py`(1・10・20日の印刷)は
+`calendar_notify.py`(平日の朝8:00の予定通知)と`calendar_print_sa.py`(1・10・20日の印刷)は
 どちらもこの1つの設定ファイルを共有します。
 
 ```bash
@@ -144,7 +144,7 @@ sudo apt install fonts-ipaexfont
 pip install -r requirements.txt   # google-api-python-client, google-auth, reportlab
 ```
 
-## 6. 毎朝8:00の予定通知(calendar_notify.py)
+## 6. 平日の朝8:00の予定通知(calendar_notify.py)
 
 印刷は行わず、LINEへテキスト通知のみ行うスクリプトです。
 
@@ -165,9 +165,9 @@ python calendar_notify.py
 　予定なし
 ```
 
-cron登録(毎朝8:00):
+cron登録(平日の朝8:00):
 ```
-0 8 * * * cd ~/notifications && ~/notifications-venv/bin/python calendar_notify.py >> calendar_notify.log 2>&1
+0 8 * * 1-5 cd ~/notifications && ~/notifications-venv/bin/python calendar_notify.py >> calendar_notify.log 2>&1
 ```
 
 ## 7. カレンダー印刷(calendar_print_sa.py)
@@ -194,7 +194,7 @@ cron登録(毎月1・10・20日 朝7時):
 
 ```
 * * * * *        cd ~/notifications && ~/notifications-venv/bin/python send_reminder.py >> send_reminder.log 2>&1
-0 8 * * *        cd ~/notifications && ~/notifications-venv/bin/python calendar_notify.py >> calendar_notify.log 2>&1
+0 8 * * 1-5      cd ~/notifications && ~/notifications-venv/bin/python calendar_notify.py >> calendar_notify.log 2>&1
 0 7 1,10,20 * *  cd ~/notifications && ~/notifications-venv/bin/python calendar_print_sa.py >> calendar_print.log 2>&1
 ```
 
@@ -212,7 +212,7 @@ GitHub側からのアウトバウンドではなく、backup-server側からGitH
 セットアップ手順は `SELF_HOSTED_RUNNER_SETUP.md` を参照してください。
 
 **デプロイの流れ** (`.github/workflows/deploy.yml`):
-1. `main`ブランチへのpushをトリガーに、backup-server上のランナーがジョブを実行
+1. `master`ブランチへのpushをトリガーに、backup-server上のランナーがジョブを実行
 2. `.py`ファイルの構文チェック(`py_compile`)
 3. venvへ依存パッケージをインストール
 4. `rsync`でコードを同期(`.env` / `calendar_config.json` / `service_account.json` /

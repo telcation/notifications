@@ -1,6 +1,6 @@
 """calendar_config.json の読み込み共通処理。
 
-calendar_notify.py(毎朝8:00の予定通知)と calendar_print_sa.py(1・10・20日の印刷)の
+calendar_notify.py(平日の朝8:00の予定通知)と calendar_print_sa.py(1・10・20日の印刷)の
 両方から読み込まれる、Googleカレンダー関連の設定をまとめたモジュール。
 """
 import json

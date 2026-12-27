@@ -1,10 +1,10 @@
-"""毎朝8:00にcronで実行し、本日のGoogleカレンダー予定をLINE通知する。
+"""平日の朝8:00にcronで実行し、本日のGoogleカレンダー予定をLINE通知する。
 
 既存の calendar_print_sa.py と同じサービスアカウント(service_account.json)、
 カレンダーIDをそのまま流用する。印刷は行わず、LINEへのテキスト通知のみ行う。
 
-crontab 例(毎朝8:00):
-  0 8 * * * cd /path/to/notifications && /path/to/venv/bin/python calendar_notify.py >> calendar_notify.log 2>&1
+crontab 例(平日の朝8:00):
+  0 8 * * 1-5 cd /path/to/notifications && /path/to/venv/bin/python calendar_notify.py >> calendar_notify.log 2>&1
 """
 import json
 from datetime import datetime, timedelta, timezone
