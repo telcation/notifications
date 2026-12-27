@@ -8,13 +8,13 @@
     <tr>
       <th>状態</th>
       <th>件名</th>
-      <th>通知日時</th>
+      <th>次回の予定</th>
       <th>繰り返し</th>
       <th>操作</th>
     </tr>
   </thead>
   <tbody>
-    {% for r in reminders %}
+    {% for r, next_dt in rows %}
     <tr>
       <td>
         <form class="inline" method="post" action="{{ url_for('toggle_active', reminder_id=r.id) }}">
@@ -24,13 +24,14 @@
         </form>
       </td>
       <td>{{ r.message }}</td>
-      <td>{{ r.notify_datetime }}</td>
+      <td title="登録した通知日時: {{ r.notify_datetime | replace('T', ' ') }}">{{ format_next(next_dt) }}</td>
       <td>{{ format_repeat_label(r.repeat_unit, r.repeat_interval) }}</td>
       <td>
         <a href="{{ url_for('edit', reminder_id=r.id) }}" class="btn btn-secondary">編集</a>
         <form class="inline" method="post" action="{{ url_for('toggle', reminder_id=r.id) }}">
-          <button type="submit" class="btn btn-secondary">
-            {% if r.enabled %}スヌーズ停止{% else %}再開{% endif %}
+          <button type="submit" class="btn btn-snooze{% if r.enabled %} btn-snooze-on{% endif %}"
+                  title="{% if r.enabled %}毎日通知します。押すと OFF になり、通知が止まります{% else %}通知は止まっています。押すと ON になり、毎日通知します{% endif %}">
+            {% if r.enabled %}スヌーズON{% else %}スヌーズOFF{% endif %}
           </button>
         </form>
         <form class="inline" method="post" action="{{ url_for('delete', reminder_id=r.id) }}"

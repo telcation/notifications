@@ -25,19 +25,31 @@ from reminders_store import (
     new_id,
     save_reminders,
 )
+from send_reminder import next_notification
 import calendar_print_sa
 
 app = Flask(__name__)
 
+WEEKDAY_NAMES = ["月", "火", "水", "木", "金", "土", "日"]
+
+
+def format_next(dt: datetime | None) -> str:
+    """次回の予定の表示(例: 2026-12-28（月）09:00)。予定がなければ「なし」"""
+    if dt is None:
+        return "なし"
+    return f"{dt:%Y-%m-%d}（{WEEKDAY_NAMES[dt.weekday()]}）{dt:%H:%M}"
+
 
 @app.route("/")
 def index():
-    reminders = load_reminders()
-    # 通知日時の昇順で表示
-    reminders_sorted = sorted(reminders, key=lambda r: r.get("notify_datetime", ""))
+    now = datetime.now()
+    rows = [(r, next_notification(r, now)) for r in load_reminders()]
+    # 次回の予定が早い順。予定がないものは後ろに、登録した通知日時の順で並べる
+    rows.sort(key=lambda x: (x[1] is None, x[1] or now, x[0].get("notify_datetime", "")))
     return render_template(
         "index.html",
-        reminders=reminders_sorted,
+        rows=rows,
+        format_next=format_next,
         format_repeat_label=format_repeat_label,
     )
 
@@ -142,7 +154,7 @@ def edit(reminder_id):
 
 @app.route("/toggle/<reminder_id>", methods=["POST"])
 def toggle(reminder_id):
-    """スヌーズ状態(enabled)を切り替える(「スヌーズ停止」「再開」ボタン)。"""
+    """スヌーズ状態(enabled)を切り替える(「スヌーズON」「スヌーズOFF」ボタン。表示はいまの状態)。"""
     reminders = load_reminders()
     reminder = find_reminder(reminders, reminder_id)
     if reminder is None:

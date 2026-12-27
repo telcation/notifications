@@ -7,7 +7,7 @@ reminders.json のスキーマ:
   "notify_datetime": "2026-08-01T09:00",   # 通知の基準日時(初回・繰り返しの起点となる日時)
   "repeat_unit": "none" | "day" | "month" | "year",
   "repeat_interval": 1,      # n。repeat_unitが"none"の場合は無視される
-  "enabled": true,           # 「スヌーズ停止」ボタンで切り替わる。trueの間は毎日通知する
+  "enabled": true,           # 「スヌーズON/OFF」ボタンで切り替わる。true(ON)の間は毎日通知する
   "cycle_start": null,       # 現在の周期の開始日(YYYY-MM-DD)。周期の切り替わり検出に使う
   "active": true             # リマインダーそのものの有効/無効(「状態」列のボタンで切り替え)。
                               # falseの間は周期計算・自動再開も含め一切処理しない
@@ -16,7 +16,7 @@ reminders.json のスキーマ:
 【スヌーズの仕様】
 - 指定日時になったら通知を開始し、以降は enabled が true である限り「毎日」同時刻に通知し続ける。
   周期の間隔(n)の値に関わらず、1回鳴らしたら黙る仕様ではない。
-- 「スヌーズ停止」(enabled=false)にすると、その時点で通知が止まる。
+- 「スヌーズOFF」(enabled=false)にすると、その時点で通知が止まる。
 - 次の周期の境界日(n日後・nヶ月後・n年後)が来ると、自動的に enabled が true に戻り、
   また毎日の通知が始まる(自動再開)。
   ただし repeat_unit="day" かつ repeat_interval=1(=旧仕様の「毎日」相当)の場合のみ例外で、
@@ -35,7 +35,7 @@ crontab 例(毎分実行):
   * * * * * cd /path/to/notifications && venv/bin/python send_reminder.py >> send_reminder.log 2>&1
 """
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from dotenv import load_dotenv
 
@@ -92,6 +92,39 @@ def compute_action(now: datetime, notify_dt: datetime, repeat_unit: str, repeat_
             new_enabled = True
 
     return new_enabled, new_enabled, new_cycle_start.isoformat() if new_cycle_start else None
+
+
+NEXT_SEARCH_DAYS = 366 * 20  # 次回の予定を探す範囲(20年)
+
+
+def next_notification(r: dict, now: datetime) -> datetime | None:
+    """次に通知する予定の日時を返す(画面の表示用)。予定がなければ None。
+
+    送信と同じ compute_action を1日ずつ先の日付で動かして探すので、実際の送信と食い違わない。
+    r は書き換えない。
+    """
+    if not r.get("active", True):
+        return None
+    try:
+        notify_dt = datetime.fromisoformat(r["notify_datetime"])
+    except (KeyError, ValueError):
+        return None
+
+    # 今日のその時刻を過ぎていれば(同じ分のうちも含めて)、明日から探す
+    t = max(now.replace(hour=notify_dt.hour, minute=notify_dt.minute, second=0, microsecond=0),
+            notify_dt.replace(second=0, microsecond=0))
+    if t < now:
+        t += timedelta(days=1)
+
+    enabled, cycle_start = r.get("enabled", False), r.get("cycle_start")
+    for _ in range(NEXT_SEARCH_DAYS):
+        fire, enabled, cycle_start = compute_action(
+            t, notify_dt, r.get("repeat_unit", "none"), r.get("repeat_interval", 1), enabled, cycle_start
+        )
+        if fire:
+            return t
+        t += timedelta(days=1)
+    return None
 
 
 def main() -> None:
