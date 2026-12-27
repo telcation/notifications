@@ -251,25 +251,29 @@ sudo systemctl status reminder-web.service
 起動後、同一LAN内の端末(Mac Mini/Windows PCのブラウザ)から
 `http://192.168.3.201:6001/` でアクセスできます。
 
-### デプロイ時の自動反映・再起動権限(sudoers)
+### デプロイ時の再起動権限(sudoers)
 
-`deploy.yml`はコード更新後に `deploy_install_service.sh` を実行し、
-`reminder-web.service`定義ファイルを`/etc/systemd/system/`へ反映(内容が変わっていれば
-`daemon-reload`も実行)したうえでサービスを再起動します。
-セルフホストランナーは`ksk`ユーザーで動くため、**このスクリプトの実行だけ**をパスワードなしで
-許可してください(`systemctl`や`cp`個別のワイルドカード許可は権限が広がりすぎるため避けます)。
+`deploy.yml`はコード更新後に、`reminder-web.service`を再起動し、画面が開くことを確かめます。
+セルフホストランナーは`ksk`ユーザーで動くため、**この再起動の1行だけ**をパスワードなしで許可します。
+`ksk`が書き換えられるスクリプトは許可しません(書き換えると、パスワードなしでrootになれるため)。
 
 ```bash
-sudo visudo -f /etc/sudoers.d/reminder-web-deploy
+sudo visudo -f /etc/sudoers.d/notifications
 ```
 
-以下の1行を追加:
+許可の行:
 ```
-ksk ALL=(ALL) NOPASSWD: /home/ksk/notifications/deploy_install_service.sh
+ksk ALL=(root) NOPASSWD: /usr/bin/systemctl restart reminder-web.service
 ```
 
-これにより、`reminder-web.service`ファイルの中身(ポート番号やWorkingDirectory等)を
-変更してpushした場合も、次回デプロイで自動的にsystemdへ反映されます。
+`reminder-web.service`ファイルの中身はデプロイでは反映されません。変えたときは、pushの後に手で置きます
+(違っていると、Actionsに警告が出ます)。
+
+```bash
+sudo install -m 644 -o root -g root ~/notifications/reminder-web.service /etc/systemd/system/reminder-web.service
+sudo systemctl daemon-reload
+sudo systemctl restart reminder-web.service
+```
 
 ### リマインダーのスキーマ(reminders.json)
 

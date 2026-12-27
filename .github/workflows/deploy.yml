@@ -1,6 +1,6 @@
 name: Deploy to backup-server
 
-# main ブランチへのpushで、backup-server上のセルフホストランナーがジョブを取得して実行する。
+# master ブランチへのpushで、backup-server上のセルフホストランナーがジョブを取得して実行する。
 # GitHub側からbackup-serverへ接続することはない(ランナーがアウトバウンドでポーリングする)ため、
 # backup-server側でSSHやポート開放を行う必要はない。
 
@@ -59,11 +59,14 @@ jobs:
             echo "::warning::calendar_config.json が存在しません。手動で作成してください。"
           fi
 
-      - name: Web GUI(reminder-web.service)を配置・再起動
-        continue-on-error: true
+      # sudo の許可は、下の再起動の1行だけ(/etc/sudoers.d/notifications)。引数まで同じでないと通らない。
+      - name: Web GUI(reminder-web.service)を再起動し、画面が開くことを確認
         run: |
-          chmod +x "${DEPLOY_DIR}/deploy_install_service.sh"
-          sudo "${DEPLOY_DIR}/deploy_install_service.sh"
+          if ! cmp -s "${DEPLOY_DIR}/reminder-web.service" /etc/systemd/system/reminder-web.service; then
+            echo "::warning::reminder-web.service が、サーバーに置いてあるものと違います。README の手順で、手で置いてください。"
+          fi
+          sudo -n /usr/bin/systemctl restart reminder-web.service
+          curl -fsS -o /dev/null --max-time 5 --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:6001/
 
       - name: デプロイ完了をNotificationAPI経由でLINE通知
         continue-on-error: true
