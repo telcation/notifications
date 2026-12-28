@@ -67,16 +67,3 @@ jobs:
           fi
           sudo -n /usr/bin/systemctl restart reminder-web.service
           curl -fsS -o /dev/null --max-time 5 --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:6001/
-
-      - name: デプロイ完了をNotificationAPI経由でLINE通知
-        continue-on-error: true
-        run: |
-          cd "${DEPLOY_DIR}"
-          "${VENV_DIR}/bin/python" -c "
-          import os
-          from dotenv import load_dotenv
-          load_dotenv()
-          from notification_client import notify
-          sha = os.environ.get('GITHUB_SHA', '')[:7]
-          notify(f'✅ notifications デプロイ完了 ({sha})', line=True, email=False, line_targets=['personal'])
-          "

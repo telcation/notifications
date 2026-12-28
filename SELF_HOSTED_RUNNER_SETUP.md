@@ -64,7 +64,7 @@ Actionsのワークフローはコード配置のみ担当し、cron自体はデ
 
 PyCharmから通常どおりコミット・pushすると、Actionsタブでジョブが走り、
 backup-server上の`~/notifications/`が同期されます。
-デプロイ完了時にLINEへ通知が届けば成功です。
+Actionsタブでジョブに緑のチェックが付けば成功です(LINEへの通知は行いません)。
 
 ```bash
 # backup-server側でランナーのログを直接確認したい場合

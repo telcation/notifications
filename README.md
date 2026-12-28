@@ -217,7 +217,8 @@ GitHub側からのアウトバウンドではなく、backup-server側からGitH
 3. venvへ依存パッケージをインストール
 4. `rsync`でコードを同期(`.env` / `calendar_config.json` / `service_account.json` /
    `reminders.json` は**除外**され、サーバー上の実データ・認証情報は上書きされない)
-5. デプロイ完了をNotificationAPI経由でLINEに通知
+5. Web GUI(`reminder-web.service`)を再起動し、画面が開くことを確認
+   (デプロイ完了のLINE通知は2026-12-28に廃止。結果はActionsタブで確認する)
 
 **PyCharm側の作業**は通常のGit運用と同じです(コミット→push)。
 ワークフロー自体を意識する必要はなく、Actionsタブで結果を確認できます。
